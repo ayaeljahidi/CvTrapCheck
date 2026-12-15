@@ -1,0 +1,5 @@
+Junior Cybersecurity Analyst
+Required: Python, Linux, networking, SIEM, Wireshark, incident response, SQL, Docker.
+Soft skills: communication, teamwork.
+Experience: 2 years in a SOC or network role.
+Education: Bachelor or engineering degree in computer science or networking.
