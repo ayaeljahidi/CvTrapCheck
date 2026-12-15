@@ -305,6 +305,7 @@ def detect_in_spans(spans: list[TextSpan], hidden_boxes: set[tuple] | None = Non
                     m.text, m.score, m.label, m.rules,
                     page=involved[0].page,
                     bbox=_union([s for s in involved if s.page == involved[0].page]),
+                      source="ocr" if all(s.source == "ocr" for s in involved) else "page",
                     hidden=any((s.page, s.bbox) in hidden_boxes for s in involved),
                 )
             )

@@ -69,20 +69,35 @@ exceeds `max(3, 2 × pooled standard deviation)` and the two texts differ.
 hidden text · CRITICAL AI instruction **and** a Qwen score increase beyond noise.
 
 ## 9. Technology stack
-Python 3.12+, Streamlit, PyMuPDF, huggingface_hub, Pydantic, pandas, Plotly, ReportLab + uharfbuzz,
+Python 3.12+, Streamlit, PyMuPDF, Tesseract, pytesseract, Pillow, huggingface_hub, Pydantic, pandas, Plotly, ReportLab + uharfbuzz,
 python-dotenv, pytest. Versions are pinned in `requirements.txt`.
 Note: PyMuPDF is licensed AGPL-3.0 (or commercial); check this before distributing a closed product.
 
 ## 10. Installation
 ```bash
 cd CV-TrapCheck
+sudo apt update
+sudo apt install -y python3.12 python3.12-venv tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-ara
 python3.12 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py               # http://localhost:8501
 ```
 
+On Ubuntu 22.04, Python 3.12 may need to be installed separately if it is not available
+in your configured package repositories. OCR runs only on image-dominated pages with
+little extracted text. Set `OCR_DPI` (100–300, default 200) and `OCR_LANGUAGES`
+(default `eng+fra+ara`). Tesseract itself and its language packs are system packages;
+installing pytesseract alone is insufficient. OCR errors and missing packs produce warnings.
+Existing substantial text layers are retained without rerunning OCR; images embedded in
+otherwise text-rich pages are not independently inspected. OCR can misread text.
+
 ## 11. Hugging Face / Qwen configuration
+The default `Qwen/Qwen2.5-72B-Instruct` is configurable. The Hugging Face
+[model API](https://huggingface.co/api/models/Qwen/Qwen2.5-72B-Instruct?expand=inferenceProviderMapping)
+reported a live DeepInfra conversational provider when checked on 2026-12-15. Provider
+availability, permissions, quotas, pricing and JSON support may change; a configured token
+does not prove that a request will succeed. Use `HF_MODEL` to select another hosted model.
 Create a Hugging Face access token with Inference Providers permissions, then either `cp .env.example .env` and set `HF_TOKEN`, or
 copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`. Never commit either file.
 
@@ -150,7 +165,7 @@ been measured.
 
 ## 15. Limitations
 - Rule-based detection misses paraphrases and other languages. "LOW" is not proof of safety.
-- No OCR: images and scanned pages are flagged, not read.
+- OCR is imperfect and only runs on image-dominated pages with little extracted text.
 - Covered-text detection is partial: overlapping images, clipping, optional layers and text hidden on
   busy backgrounds may be missed; light design elements may be flagged.
 - Instructions split across several text blocks or columns may be missed.
@@ -171,7 +186,7 @@ recruitment may be regulated as high-risk (for example under the EU AI Act). Use
 for demonstrations.
 
 ## 17. Future improvements
-OCR for scanned pages; a trained multilingual classifier evaluated on real, consented data; sandboxed
+A trained multilingual classifier evaluated on real, consented data; sandboxed
 PDF parsing; optional-content and clipping analysis; more languages; calibration across several models.
 
 ## License

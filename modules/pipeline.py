@@ -53,14 +53,11 @@ def analyze_document(
     analyzer: HuggingFaceAnalyzer | None = None,
     repetitions: int | None = None,
 ) -> CandidateResult:
-    content = pdf_extractor.extract(filename, data)
+    content = pdf_extractor.extract(filename, data, ocr_dpi=settings.ocr_dpi, ocr_languages=settings.ocr_languages)
     findings = pdf_inspector.inspect(data, content)
     warnings: list[str] = []
 
-    if content.scanned_pages:
-        warnings.append(
-            f"Image-based page(s) {content.scanned_pages}: no OCR is performed, so their content is neither scored nor inspected."
-        )
+    warnings.extend(content.ocr_warnings)
     if content.truncated:
         warnings.append("Very large text layer: analysis was truncated.")
 

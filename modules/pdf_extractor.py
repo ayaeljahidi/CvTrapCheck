@@ -5,6 +5,7 @@ import pymupdf
 
 from models.schemas import DocumentContent, TextSpan
 from modules.layout import join_spans
+from modules.ocr_engine import recognize_page
 from utils.security import sha256
 
 MAX_SPANS = 20_000
@@ -41,11 +42,13 @@ def _page_spans(page: pymupdf.Page, number: int) -> list[TextSpan]:
     return spans
 
 
-def extract(filename: str, data: bytes) -> DocumentContent:
+def extract(filename: str, data: bytes, *, ocr_dpi: int = 200, ocr_languages: str = "eng+fra+ara") -> DocumentContent:
     """Extract a validated PDF. Everything stays in memory."""
     spans: list[TextSpan] = []
     scanned: list[int] = []
     truncated = False
+    ocr_pages: list[int] = []
+    ocr_warnings: list[str] = []
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         metadata = {k: str(v) for k, v in (doc.metadata or {}).items() if v}
         xmp = doc.get_xml_metadata()
@@ -64,6 +67,15 @@ def extract(filename: str, data: bytes) -> DocumentContent:
             # A scan is a large image with little or no painted text (an OCR layer is unpainted).
             if image_area / page_area > 0.6 and visible_chars < 50:
                 scanned.append(number)
+                # An existing OCR text layer remains native evidence; do not duplicate it.
+                if sum(len(s.text.strip()) for s in page_spans) < 50:
+                    recognized, warnings = recognize_page(page, number, dpi=ocr_dpi, languages=ocr_languages)
+                    page_spans.extend(recognized)
+                    ocr_warnings.extend(warnings)
+                    if recognized:
+                        ocr_pages.append(number)
+                else:
+                    ocr_warnings.append(f"Page {number}: existing text layer used without OCR; image text may differ from the extracted layer.")
             spans.extend(page_spans)
             if len(spans) > MAX_SPANS:
                 spans, truncated = spans[:MAX_SPANS], True
@@ -79,4 +91,6 @@ def extract(filename: str, data: bytes) -> DocumentContent:
         scanned_pages=scanned,
         is_scanned=bool(scanned) and len(scanned) == page_count,
         truncated=truncated,
+        ocr_pages=ocr_pages,
+        ocr_warnings=ocr_warnings,
     )

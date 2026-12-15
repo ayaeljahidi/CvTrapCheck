@@ -7,4 +7,6 @@ plotly==7.2.0
 reportlab==5.0.1
 uharfbuzz==0.57.0
 python-dotenv==1.2.3
+pytesseract>=0.3.13,<0.4
+Pillow>=10,<13
 pytest==9.1.1

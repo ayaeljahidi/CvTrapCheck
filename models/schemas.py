@@ -21,6 +21,8 @@ class TextSpan(BaseModel):
     opacity: float = 1.0
     painted: bool = True
     bbox: BBox = (0, 0, 0, 0)
+    source: str = "native"
+    confidence: float | None = None
 
 
 class DocumentContent(BaseModel):
@@ -33,6 +35,8 @@ class DocumentContent(BaseModel):
     scanned_pages: list[int] = Field(default_factory=list)
     is_scanned: bool = False
     truncated: bool = False
+    ocr_pages: list[int] = Field(default_factory=list)
+    ocr_warnings: list[str] = Field(default_factory=list)
 
 
 class Finding(BaseModel):

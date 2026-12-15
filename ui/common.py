@@ -54,15 +54,17 @@ def sidebar_status() -> None:
         st.markdown("### 🛡️ CV TrapCheck")
         with st.container(border=True):
             if settings.ai_enabled:
-                st.success(f"Qwen ready · {settings.model}")
+                st.info(f"Token configured · {settings.model}")
+                st.caption("Provider availability has not been checked.")
             else:
                 st.info("Demo mode · rule-based scoring")
                 st.caption("Add an HF token to enable AI analysis.")
             st.caption("PDFs stay in this session's memory and are not saved to disk.")
         if st.session_state.results and st.button("Clear session data", width="stretch"):
-            st.session_state.results, st.session_state.files = [], {}
-            st.session_state.analyzed_total = 0
+            for key in list(st.session_state):
+                del st.session_state[key]
             st.rerun()
+        st.caption(f"Analysis: {len(st.session_state.results)} CV(s) in current batch · v1.0")
 
 
 def require_results() -> list[CandidateResult]:

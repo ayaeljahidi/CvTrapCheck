@@ -130,11 +130,14 @@ def scanner() -> None:
         st.session_state.job_input = st.session_state.job
     with st.container(border=True):
         st.subheader("1 · Add CVs")
+        st.caption(f"OCR: Tesseract on image-based pages · {settings.ocr_languages} · {settings.ocr_dpi} DPI. Missing language packs are reported during analysis.")
         uploads = st.file_uploader(
             f"PDF resumes · up to {settings.max_files} files, {settings.max_file_mb} MB and "
             f"{settings.max_pages} pages each",
             type=["pdf"], accept_multiple_files=True,
         )
+        for upload in uploads:
+            st.text(f"{upload.name} · {upload.size / 1024:.1f} KB")
     with st.container(border=True):
         st.subheader("2 · Add the role")
         if st.button("Load demo job description") and sample_job.exists():
@@ -146,7 +149,7 @@ def scanner() -> None:
     if settings.ai_enabled:
         with st.container(border=True):
             st.subheader("3 · Choose analysis mode")
-            use_ai = st.toggle("Use Qwen via Hugging Face", value=True)
+            use_ai = st.toggle("Use Hugging Face AI", value=True)
             if use_ai:
                 st.warning("CV text is sent to Hugging Face Inference Providers. The selected provider's "
                            "data handling and retention policies apply.")
@@ -173,6 +176,8 @@ def security() -> None:
         "Document review",
     )
     r = pick_candidate("security_pick")
+    if r.content.ocr_pages:
+        st.caption(f"OCR text extracted from page(s): {', '.join(map(str, r.content.ocr_pages))}.")
     st.subheader(f"{RISK_ICON[r.risk.level.value]} Risk: {r.risk.level.value}")
     for reason in r.risk.reasons:
         st.text(reason)

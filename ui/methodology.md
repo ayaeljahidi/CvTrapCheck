@@ -30,7 +30,7 @@ Models do not necessarily obey them. CV TrapCheck tests whether it matters on a 
 
 ### Limitations
 - Rule-based detection misses indirect or unusual wording. Do not treat "LOW" as proof of safety.
-- No OCR: text inside images is neither inspected nor scored.
+- OCR runs on image-dominated pages with little extracted text; recognition can fail or miss content, and embedded images on text-rich pages are not independently read.
 - LLM scores vary between runs; a few runs are not a statistical proof.
 - Hidden-text heuristics can flag legitimate design choices and can be evaded.
 - The tool never rejects a candidate. A human decides.

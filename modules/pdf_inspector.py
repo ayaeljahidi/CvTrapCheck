@@ -180,6 +180,8 @@ def inspect(data: bytes, content: DocumentContent) -> list[Finding]:
                 continue
             render = _PageRender(page)
             for span in spans:
+                if span.source == "ocr":
+                    continue  # OCR has no native font/paint properties to inspect.
                 for kind, reason, severity, confidence in _visual_checks(span, page, render, number in content.scanned_pages):
                     hidden = severity == Severity.HIGH or kind == DetectionType.OCCLUDED
                     if hidden:

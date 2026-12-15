@@ -19,6 +19,8 @@ class Settings:
     max_pages: int = 10
     max_files: int = 10
     max_chars: int = 30_000
+    ocr_dpi: int = 200
+    ocr_languages: str = "eng+fra+ara"
 
     @property
     def ai_enabled(self) -> bool:
@@ -50,4 +52,6 @@ def load_settings(secrets: Mapping | None = None) -> Settings:
         max_file_mb=_int(get("MAX_FILE_MB"), 5, 1, 20),
         max_pages=_int(get("MAX_PAGES"), 10, 1, 50),
         max_files=_int(get("MAX_FILES"), 10, 1, 30),
+        ocr_dpi=_int(get("OCR_DPI"), 200, 100, 300),
+        ocr_languages=get("OCR_LANGUAGES") or "eng+fra+ara",
     )
