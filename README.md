@@ -140,6 +140,7 @@ CvTrapCheck/
 ## Team
 
 - Ayae El Jahidi ([@ayaeljahidi](https://github.com/ayaeljahidi))
+- EL MEHDAOUI Chaimaa ([@chximaa](https://github.com/chximaa))
 - `<other contributors>`
 
 ## License
