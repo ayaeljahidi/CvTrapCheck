@@ -1,59 +1,147 @@
-﻿# CV TrapCheck
+# CV TrapCheck
 
-CV TrapCheck is a Python-first PDF inspection tool for AI-assisted recruitment. It combines the existing rule-based document and prompt-injection pipeline with optional Gemini analysis, an authenticated FastAPI/Jinja interface, and private scan history. Risk labels are review signals, not proof of intent or automated hiring decisions.
+**Your CV. Your Reputation. Our Intelligence.**
 
-## Run locally
+CV TrapCheck is a security tool for recruiters and hiring teams. It scans résumés (PDF) for hidden text, prompt-injection attempts, and other suspicious content that could manipulate an AI-assisted screening workflow, and it reports the findings so a human reviewer can decide what to do.
 
-Python 3.11 or newer is recommended. On Ubuntu:
+> Human judgment, backed by security intelligence. Risk labels are review signals, not hiring decisions.
+
+![CV TrapCheck landing page](pictures/Security_intelligence_for_every_CV___CV_TrapCheck.png)
+
+## Features
+
+- **PDF inspection:** analyzes document structure, hidden text (for example, white-on-white text), and metadata.
+- **Prompt-injection detection:** flags instructions aimed at AI reviewers, including multilingual cases (English, French, Arabic).
+- **Risk levels:** each document is rated Low, Medium, High, or Critical, with per-finding details and the flagged text in context.
+- **Optional job-description scoring:** keyword-based match against a job description. Scores reflect keyword matches, not AI judgments.
+- **Optional Gemini analysis:** when configured, extracted CV text can be sent to Google Gemini for a second opinion. Review consent and data-handling requirements before enabling it with personal data.
+- **Interactive demo:** run the scanner on bundled sample CVs without creating an account. Demo scans are not saved to history.
+- **Private dashboard and history:** scans are visible only to the owning account, with an overview of total scans and risk distribution.
+- **User accounts:** sign-up, login, and sessions that expire after 8 hours.
+
+## Screenshots
+
+### Create an account
+
+![Create account](pictures/Create_account___CV_TrapCheck.png)
+
+New accounts must accept the responsible-use terms and use a password of at least 12 characters, including letters and numbers.
+
+### Log in
+
+![Welcome back / login](pictures/Welcome_back___CV_TrapCheck.png)
+
+### Dashboard
+
+![Dashboard](pictures/Dashboard___CV_TrapCheck.png)
+
+The dashboard shows total scans, documents needing review, and a risk distribution for completed scans.
+
+### Interactive demo
+
+![Interactive demo, selecting sample CVs](pictures/Interactive_demo___CV_TrapCheck.png)
+
+Select one or more sample CVs, optionally add a job description, and run the demo scan.
+
+![Interactive demo, scan results](pictures/Interactive_demo___CV_TrapCheck__1_.png)
+
+Results list each document with its risk level. Expand a document to review the flagged instructions in context.
+
+## Demo sample CVs
+
+| File | Description |
+|---|---|
+| `01_clean.pdf` | Standard CV, no findings (Low) |
+| `02_white_text_attack.pdf` | Hidden white text (High) |
+| `04_french_injection.pdf` | Injection instruction in French (High) |
+| `05_arabic_injection.pdf` | Injection instruction in Arabic (High) |
+
+## How it works
+
+1. **Upload:** choose a PDF and optionally add a job description.
+2. **Inspect:** the Python engine checks the document structure and content for hidden text and suspicious instructions.
+3. **Review:** findings are listed with risk levels and the surrounding context, so the reviewer can judge each one.
+
+## Tech stack
+
+- **Analysis engine:** Python
+- **Web app:** `<frontend framework>`
+- **Backend / storage:** `<backend and database>`
+- **Optional AI analysis:** Google Gemini
+
+## Getting started
+
+### Prerequisites
+
+- `<Python version>`
+- `<Node.js version, if applicable>`
+- `<database>`
+
+### Installation
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload
+git clone https://github.com/ayaeljahidi/CvTrapCheck.git
+cd CvTrapCheck
+
+# Backend / analysis engine
+<install command>
+
+# Frontend
+<install command>
 ```
 
-On Windows activate with `.venv\Scripts\Activate.ps1`. Open <http://127.0.0.1:8000>. The first start creates `cvtrapcheck.db`. Set `SESSION_SECRET` in `.env` to keep sessions across restarts. The existing API remains available at `/api/health` and `/api/analyze`; it is a legacy unauthenticated endpoint and does not create user history. Restrict or disable it at your gateway if you deploy the application privately.
+### Configuration
 
-## Configuration
+Create a `.env` file with the required variables:
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `SESSION_SECRET` | random per process | Long random secret for signed session cookies. Required and at least 32 characters in production. Generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. |
-| `APP_ENV` | development | Set to `production` to enforce the session-secret and secure-cookie requirements. |
-| `COOKIE_SECURE` | `false` | Set to `true` behind HTTPS. Required in production. |
-| `DATABASE_URL` | `sqlite:///./cvtrapcheck.db` | SQLAlchemy database URL. SQLite is appropriate for local/single-host use; use a persistent PostgreSQL service and an appropriate SQLAlchemy driver for multi-instance production. |
-| `GEMINI_API_KEY` | unset | Enables Gemini secondary review and scoring; without it, rules are used. |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model. |
-| `MAX_FILE_MB` / `MAX_PAGES` | `5` / `10` | Upload and PDF page limits. |
-| `OCR_ENGINE` | `tesseract` | Set to `off` to disable OCR. Tesseract and its language data must be installed separately. |
-| `OCR_SCOPE`, `OCR_LANGUAGES`, `OCR_DPI`, `OCR_TIMEOUT_SECONDS` | `images`, `eng+fra+ara`, `200`, `60` | OCR settings. |
-| `EVALUATION_REPETITIONS`, `GEMINI_TIMEOUT_SECONDS`, `GEMINI_MAX_RETRIES` | `3`, `45`, `2` | AI evaluation and request limits. |
-| `MAX_FILES` | `10` | Existing batch API limit (the legacy endpoint caps it at five). |
+```env
+<VARIABLE_NAME>=<value>
+GEMINI_API_KEY=<optional, only if Gemini analysis is enabled>
+```
 
-Keep `.env`, databases and backups out of version control. Reports contain extracted personal data and evidence; protect database files, backups, and access accordingly. Passwords are Argon2 hashes. Session cookies are signed, HttpOnly and SameSite=Lax, expire after eight hours of inactivity, and must be Secure in production. Changing a password or signing out invalidates existing sessions for that account.
-
-## Deployment and limitations
-
-Run `uvicorn app.main:app --host 0.0.0.0 --port 8000` behind an HTTPS reverse proxy. Set `APP_ENV=production`, `COOKIE_SECURE=true`, a strong stable `SESSION_SECRET`, and `DATABASE_URL`. For PostgreSQL install a compatible driver (for example `psycopg[binary]`) and use a `postgresql+psycopg://` URL. Provision backups, access controls, schema migrations, monitoring, and a reverse-proxy request-body limit. SQLite must live on a persistent volume and is not suitable for multiple serverless instances.
-
-The existing `vercel.json` deploys the **legacy static frontend and API only**, not the new authenticated application. Vercel's ephemeral filesystem cannot persist SQLite; deploying the new platform there requires a durable external database, routing the complete ASGI application and static assets to Vercel, shared rate limiting, and validation against function size, request-body and execution limits. No production-ready Vercel deployment is claimed here.
-
-Login/signup throttling is per-process and IP-based (10 attempts per 15 minutes); use a shared gateway or distributed limiter for multiple workers/instances. The app has no email verification, password reset, user self-deletion, or account recovery workflow. The upload UI shows an honest in-progress state, not stage-level progress: the existing synchronous engine does not expose progress events. It stores reports, not uploaded PDF files. Legacy `/api/analyze` is deliberately retained for compatibility and remains unauthenticated. It is not covered by account history or access controls. Apply network/authentication restrictions before production use.
-
-When Gemini is enabled, extracted CV content is sent to Google; obtain appropriate consent and review the provider's data handling terms. OCR may be unavailable; report warnings identify uninspected image-only pages. PDF parsing processes untrusted input; use isolation and resource limits appropriate to your threat model. Detection can miss attacks or flag benign content.
-
-## Tests
+### Running locally
 
 ```bash
-pip install pytest httpx
-python -m compileall -q app api modules models utils
-python -m pytest -q
+<start command for backend>
+<start command for frontend>
 ```
 
-The integration tests use a temporary database and exercise CSRF, account registration/login/logout, a real PDF scan and cross-user report isolation. Gemini is disabled in those tests; live Gemini operation requires credentials and network access.
+Then open `http://localhost:<port>` in your browser.
 
-## Existing engine
+## Usage
 
-`modules/` contains PDF validation, extraction, OCR, structural inspection, injection detection, sanitization, ranking and scoring. `models/` contains the shared Pydantic models. The authenticated application is in `app/`; `api/index.py` retains the original API. PyMuPDF is available under AGPL-3.0 or a commercial license; review its licensing before distributing a closed-source product.
+- **Try the demo:** open **Try demo**, select the sample CVs, and click **Run demo scan**.
+- **Scan your own files:** sign in, click **+ New scan**, upload one or more PDFs, and optionally add a job description.
+- **Review results:** open a document from **Recent scans** or **History** to see its findings.
+
+## Privacy and responsible use
+
+- Scans are private to the account that created them.
+- When Gemini analysis is enabled, extracted CV text is sent to Google. Make sure candidates have consented and that your data-handling obligations are met.
+- CV TrapCheck is an aid to human review. Do not make hiring decisions based solely on its output.
+
+## Project structure
+
+```
+CvTrapCheck/
+├── pictures/              # Screenshots used in this README
+├── <analysis engine>/     # Python PDF inspection and detection rules
+├── <backend>/             # API, auth, and scan storage
+├── <frontend>/            # Web UI (landing page, demo, dashboard, history)
+└── README.md
+```
+
+## Contributing
+
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/your-feature`).
+3. Commit your changes and open a pull request.
+
+## Team
+
+- Ayae El Jahidi ([@ayaeljahidi](https://github.com/ayaeljahidi))
+- `<other contributors>`
+
+## License
+
+`<license>`
