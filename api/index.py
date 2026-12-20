@@ -1,4 +1,4 @@
-"""CV TrapCheck serverless API for Vercel. Analysis stays in Python."""
+﻿"""CV TrapCheck serverless API for Vercel. Analysis stays in Python."""
 from __future__ import annotations
 from typing import List
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException
@@ -38,8 +38,8 @@ async def analyze(files: List[UploadFile] = File(...), job: str = Form("")):
         try:
             result = analyze_document(check.filename, data, job, settings, candidate_id=f"C{index}", analyzer=analyzer)
             results.append(result.model_dump(mode="json"))
-        except Exception as exc:
-            errors.append({"filename": upload.filename, "error": f"Analysis failed safely: {str(exc)[:180]}"})
+        except Exception:
+            errors.append({"filename": upload.filename, "error": "Analysis could not be completed."})
     return {"results": results, "errors": errors, "mode": "Gemini-assisted" if settings.ai_enabled else "Rule-based demo", "count": len(results)}
 
 # Local preview routes. Vercel serves index.html and public assets as static files.
@@ -56,3 +56,4 @@ def demo_file(filename: str):
     if safe_name != filename or not target.is_file():
         raise HTTPException(404, "Demo file not found.")
     return FileResponse(target, media_type="application/pdf")
+

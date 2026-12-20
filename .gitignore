@@ -7,3 +7,11 @@ __pycache__/
 *.log
 .DS_Store
 benchmark_results.json
+
+# Local application data
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+venv/
+

@@ -1,0 +1,7 @@
+﻿const menu = document.querySelector('.menu');
+if (menu) menu.addEventListener('click', () => { const nav = document.querySelector('nav'); const opened = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(opened)); });
+document.querySelectorAll('.reveal').forEach(button => button.addEventListener('click', () => { const input = button.parentElement.querySelector('input'); const visible = input.type === 'password'; input.type = visible ? 'text' : 'password'; button.textContent = visible ? 'Hide' : 'Show'; }));
+const drop = document.querySelector('#drop');
+if (drop) { const input = drop.querySelector('input'); for (const event of ['dragenter', 'dragover']) drop.addEventListener(event, e => { e.preventDefault(); drop.classList.add('drag'); }); for (const event of ['dragleave', 'drop']) drop.addEventListener(event, e => { e.preventDefault(); drop.classList.remove('drag'); }); drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; input.dispatchEvent(new Event('change')); } }); input.addEventListener('change', () => { if(input.files.length) drop.querySelector('strong').textContent = input.files[0].name; }); }
+const scanForm = document.querySelector('.scan-form');
+if (scanForm) scanForm.addEventListener('submit', () => { scanForm.querySelector('.scan-status').hidden = false; scanForm.querySelector('button[type=submit]').disabled = true; });
