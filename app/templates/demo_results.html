@@ -1,0 +1,67 @@
+{% if errors %}
+  <div class="notice error" role="alert">
+    {% for error in errors %}<div>{{ error.filename }}: {{ error.error }}</div>{% endfor %}
+  </div>
+{% endif %}
+{% if results %}
+<section class="lab-panel reports">
+  <div class="panel-heading"><h2>Scan results</h2><span>{{ mode }}</span></div>
+  <dl class="totals">
+    {% for label, value in [('CVs scanned', count), ('Low risk', low), ('For review', count-low), ('AI instructions', instructions)] %}
+      <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+  {% if request.headers.get('X-Demo-View') == 'results' %}
+  <div class="risk-options" aria-label="Filter by risk" role="group">
+    {% for level in ['ALL','LOW','MEDIUM','HIGH','CRITICAL'] %}
+      <button type="button" data-level="{{ level }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ level|title }}</button>
+    {% endfor %}
+  </div>
+  <p id="empty-risk" hidden>No documents match this risk level.</p>
+  {% endif %}
+  {% for result in results %}
+    <details class="review" data-risk="{{ result.risk.level }}">
+      <summary>
+        <span>{{ result.filename }}<small>{{ result.candidate_id }} · {{ result.content.page_count }} page(s) · {{ result.findings|length }} finding(s)</small></span>
+        <span class="badge {{ result.risk.level|lower }}">{{ result.risk.level }}</span>
+      </summary>
+      <div class="review-body">
+        <strong>{{ result.risk.reasons|join(' ') }}</strong>
+        {% for finding in result.findings %}
+          <article>
+            <h3>{{ finding.detection_type|replace('_',' ')|title }} <span class="badge {{ finding.severity }}">{{ finding.severity }}</span></h3>
+            <small>{{ 'Page ' ~ finding.page if finding.page else 'Document' }} · {{ 'Hidden content' if finding.hidden else finding.source|title }} · {{ (finding.confidence*100)|round|int }}% confidence</small>
+            <blockquote dir="auto">{{ finding.text }}</blockquote>
+            <p>{{ finding.reason }}</p>
+          </article>
+        {% else %}
+          <p>No findings from the available checks. Review the document before using it.</p>
+        {% endfor %}
+        {% for warning in result.warnings %}<p class="warning">{{ warning }}</p>{% endfor %}
+        {% set scoring = result.scoring %}
+        {% if scoring %}
+          <h3>Job match · {{ scoring.engine }}</h3>
+          <p>Original: {{ scoring.original.mean|round(1) }}/100 · Cleaned: {{ scoring.cleaned.mean|round(1) }}/100 · Difference: {{ '%+.1f'|format(scoring.delta) }}</p>
+          {% if scoring.note %}<p>{{ scoring.note }}</p>{% endif %}
+        {% endif %}
+        <details class="comparison">
+          <summary>Compare text · {{ result.sanitization.removed|length }} segment(s) isolated</summary>
+          {% for segment in result.sanitization.removed %}
+            <div class="isolated">
+              <small>{{ segment.kind|replace('_',' ')|title }} · {{ segment.reason }}</small>
+              <div dir="auto">{{ segment.text }}</div>
+            </div>
+          {% endfor %}
+          <div class="versions">
+            {% for label, value in [('Original',result.sanitization.original_text),('Cleaned',result.sanitization.cleaned_text)] %}
+              <div><strong>{{ label }}</strong> · {{ value|length }} characters<pre dir="auto">{{ value or 'No text extracted' }}</pre></div>
+            {% endfor %}
+          </div>
+        </details>
+        <small>SHA-256 · {{ result.sha256 }}</small>
+      </div>
+    </details>
+  {% endfor %}
+  <p>Review flagged instructions in context. Risk levels are not hiring decisions.</p>
+</section>
+{% endif %}

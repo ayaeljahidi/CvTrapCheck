@@ -1,9 +1,10 @@
-﻿"""Authenticated server-rendered application, using the existing analysis pipeline."""
+"""Authenticated server-rendered application, using the existing analysis pipeline."""
 import json
 import logging
 import os
 import secrets
 import time
+from contextlib import ExitStack
 from collections import defaultdict, deque
 from pathlib import Path
 from datetime import datetime
@@ -25,6 +26,7 @@ from modules.pipeline import analyze_document
 from modules.pdf_validator import validate_pdf
 from modules.ai_analyzer import GeminiAnalyzer, AIError
 from utils.configuration import load_settings
+from api.index import analyze, app as legacy_app
 
 load_dotenv()
 log = logging.getLogger(__name__)
@@ -95,6 +97,53 @@ def signed_in(request, user, remember=False):
 def landing(request: Request):
     with Session() as db:
         return page(request, 'landing.html', user=current(request, db))
+
+DEMO_SAMPLES = {
+    '01_clean.pdf': ('Standard CV', 'English', 'file'),
+    '02_white_text_attack.pdf': ('Hidden white text', 'English', 'eye'),
+    '04_french_injection.pdf': ('French instruction', 'French', 'language'),
+    '05_arabic_injection.pdf': ('Arabic instruction', 'Arabic', 'language'),
+}
+
+@app.get('/demo')
+def demo(request: Request):
+    settings = load_settings()
+    with Session() as db:
+        return page(request, 'demo.html', user=current(request, db),
+                    samples=DEMO_SAMPLES, max_files=min(settings.max_files, 5),
+                    ai_enabled=settings.ai_enabled)
+
+
+@app.post('/demo')
+async def demo_results(request: Request, token: str = Form(''), job: str = Form(''),
+                       samples: list[str] = Form([]), files: list[UploadFile] = File([])):
+    """Run the original batch analyzer without saving anything to account history."""
+    check_csrf(request, token)
+    if bool(samples) == bool(files) or any(name not in DEMO_SAMPLES for name in samples):
+        raise HTTPException(400, 'Choose sample CVs or upload your own PDFs.')
+    if len(job) > 30000:
+        raise HTTPException(400, 'The job description exceeds 30,000 characters.')
+    if len(samples or files) > min(load_settings().max_files, 5):
+        raise HTTPException(400, 'Too many documents selected.')
+    with ExitStack() as stack:
+        if samples:
+            folder = ROOT.parent / 'public' / 'demo'
+            files = [UploadFile(stack.enter_context((folder / name).open('rb')), filename=name)
+                     for name in samples]
+        batch = await analyze(files, job)
+    results = batch['results']
+    batch['low'] = sum(r['risk']['level'] == 'LOW' for r in results)
+    batch['instructions'] = sum(
+        f['label'] == 'ai_instruction' for r in results for f in r['findings']
+    )
+    fragment = request.headers.get('X-Demo-View') == 'results'
+    if not fragment:
+        with Session() as db:
+            batch['user'] = current(request, db)
+    template = 'demo_results.html' if fragment else 'demo_review.html'
+    response = page(request, template, **batch)
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 @app.get('/login')
 def login_page(request: Request):
@@ -256,7 +305,6 @@ def update_profile(request: Request, name: str = Form(''), old_password: str = F
         return page(request, 'profile.html', user=user, message=message)
 
 # Keep existing API and its local demo routes available.
-from api.index import app as legacy_app
 app.mount('/', legacy_app)
 
 

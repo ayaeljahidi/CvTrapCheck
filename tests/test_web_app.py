@@ -73,3 +73,36 @@ def test_signup_validation_login_and_pdf_validation():
     success = client.post('/login', data={'token': token(failed), 'email': 'charlie@example.com', 'password': 'strongpassword123'}, follow_redirects=False)
     assert success.headers['location'] == '/dashboard'
 
+
+def test_demo_scans_real_samples_without_adding_to_history(monkeypatch):
+    monkeypatch.setenv('GEMINI_API_KEY', '')
+    monkeypatch.setenv('MAX_FILES', '5')
+    client = TestClient(app)
+    assert signup(client, 'demo@example.com').status_code == 303
+    demo = client.get('/demo')
+    names = re.findall(r'name="samples" value="([^"]+)"', demo.text)
+    assert len(names) == 4
+    response = client.post('/demo', headers={'X-Demo-View': 'results'},
+                           data={'token': token(demo), 'samples': names, 'job': 'Python networking'})
+    assert response.status_code == 200
+    assert response.text.count('data-risk="HIGH"') == 3
+    assert response.text.count('data-risk="LOW"') == 1
+    assert 'Compare text' in response.text and 'Job match' in response.text
+    assert all(name in response.text for name in names)
+    assert names[0] not in client.get('/history').text
+
+
+def test_demo_restricts_samples_and_handles_partial_uploads(monkeypatch):
+    monkeypatch.setenv('GEMINI_API_KEY', '')
+    client = TestClient(app)
+    csrf = token(client.get('/demo'))
+    assert client.post('/demo', data={'samples': '01_clean.pdf'}).status_code == 403
+    assert client.post('/demo', data={'token': csrf, 'samples': '../README.md'}).status_code == 400
+    response = client.post('/demo', data={'token': csrf}, files=[
+        ('files', ('cv.pdf', pdf_bytes(), 'application/pdf')),
+        ('files', ('<bad>.pdf', b'not a pdf', 'application/pdf')),
+    ])
+    assert response.status_code == 200
+    assert 'cv.pdf' in response.text and 'Missing PDF signature' in response.text
+    assert '&lt;bad&gt;.pdf' in response.text and '<bad>' not in response.text
+

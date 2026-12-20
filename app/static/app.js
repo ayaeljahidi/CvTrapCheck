@@ -1,4 +1,4 @@
-﻿const menu = document.querySelector('.menu');
+const menu = document.querySelector('.menu');
 if (menu) menu.addEventListener('click', () => { const nav = document.querySelector('nav'); const opened = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(opened)); });
 document.querySelectorAll('.reveal').forEach(button => button.addEventListener('click', () => { const input = button.parentElement.querySelector('input'); const visible = input.type === 'password'; input.type = visible ? 'text' : 'password'; button.textContent = visible ? 'Hide' : 'Show'; }));
 const drop = document.querySelector('#drop');
@@ -11,7 +11,7 @@ const intro = document.querySelector('.intro');
 if (intro) {
   const advance = () => document.querySelector('.hero')?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   intro.querySelector('.intro-skip')?.addEventListener('click', advance);
-  intro.querySelector('.intro-start')?.addEventListener('click', advance);
+
 }
 if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
   let pending = false;

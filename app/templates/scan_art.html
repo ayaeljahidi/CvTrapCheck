@@ -1,0 +1,65 @@
+<div class="scan-art" aria-hidden="true">
+  <svg viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="glass" x1="0" y1="0" x2=".85" y2="1">
+        <stop stop-color="#c7b2ff" stop-opacity=".85"/><stop offset=".24" stop-color="#8a5dff" stop-opacity=".74"/>
+        <stop offset=".63" stop-color="#4e24a1" stop-opacity=".92"/><stop offset="1" stop-color="#281450"/>
+      </linearGradient>
+      <linearGradient id="edge" x2=".3" y2="1">
+        <stop stop-color="#fff"/><stop offset=".48" stop-color="#bd96ff"/><stop offset="1" stop-color="#7240d7"/>
+      </linearGradient>
+      <linearGradient id="beam">
+        <stop stop-color="#c56dff" stop-opacity="0"/><stop offset=".28" stop-color="#e1afff"/>
+        <stop offset=".5" stop-color="white"/><stop offset=".74" stop-color="#f6cfff"/><stop offset="1" stop-color="#c56dff" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="aura">
+        <stop stop-color="#9454ff" stop-opacity=".62"/><stop offset="1" stop-color="#6921ff" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="bloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+      <rect id="sheet" width="193" height="247" rx="16"/>
+      <path id="spark" d="M0 -8 Q0 0 7 0 Q0 0 0 8 Q0 0 -7 0 Q0 0 0 -8" fill="#e6ccff"/>
+    </defs>
+    <ellipse cx="300" cy="204" rx="300" ry="198" fill="url(#aura)"/>
+    <g stroke="#c495ff" stroke-opacity=".23">
+      <ellipse cx="298" cy="207" rx="262" ry="104" transform="rotate(-19 298 207)"/>
+      <ellipse cx="298" cy="207" rx="280" ry="125" stroke-dasharray="2 7" transform="rotate(-19 298 207)"/>
+      <circle cx="300" cy="200" r="177" stroke-dasharray="1 5"/>
+    </g>
+    <g class="stars">
+      {% for x,y in [(76,163),(164,77),(444,60),(514,228),(176,346),(467,301),(87,302),(318,24)] %}
+        <use href="#spark" x="{{ x }}" y="{{ y }}"/>
+      {% endfor %}
+      {% for i in range(49) %}<circle cx="{{ 38 + (i*173)%533 }}" cy="{{ 36 + (i*i*27)%324 }}" r="{{ 0.8 + i%3 * 0.4 }}" fill="#dabdff" opacity=".58"/>{% endfor %}
+    </g>
+    <g class="floating-cv">
+      <g transform="matrix(1 .15 -.13 1 215 62)" stroke="url(#edge)" stroke-width="1.5">
+        <use href="#sheet" transform="translate(-48 15) rotate(-18 96 125)" fill="#7745e8" opacity=".24"/>
+        <use href="#sheet" transform="translate(-23 6) rotate(-9 96 125)" fill="#5838be" opacity=".57"/>
+        <use href="#sheet" fill="url(#glass)" stroke-width="2"/>
+        <rect x="6" y="6" width="181" height="235" rx="12" opacity=".25"/>
+        <circle cx="48" cy="51" r="25" fill="#ede4ff" fill-opacity=".18"/>
+        <g fill="#f3eaff" stroke="none">
+          <circle cx="48" cy="45" r="9"/><path d="M32 65a16 13 0 0 1 32 0q-16 15-32 0"/>
+        </g>
+        <path d="M89 39h73M89 54h48" stroke="#f9f3ff" stroke-width="7" stroke-linecap="round"/>
+        <path d="M24 94h145" stroke="#fff" opacity=".35"/>
+        <g stroke="#e4ccff" stroke-linecap="round" stroke-width="5">
+          <path d="M27 115h53M27 177h45"/>
+          <path opacity=".55" d="M27 132h134M27 146h107M27 194h138M27 208h95M27 222h76"/>
+        </g>
+      </g>
+      <g class="laser">
+        <path d="M49 196H553" stroke="url(#beam)" stroke-width="14" filter="url(#bloom)"/>
+        <path d="M49 196H553" stroke="url(#beam)" stroke-width="2.4"/>
+        <use href="#spark" transform="translate(184 196) scale(2)"/>
+        <use href="#spark" transform="translate(386 196) scale(1.6)"/>
+      </g>
+      <g transform="translate(352 219) rotate(8)">
+        <path d="M0 16Q32 13 54 -3Q76 13 108 16V53Q108 97 54 122Q0 97 0 53Z" fill="#2a1359" stroke="#a574ff" stroke-width="5"/>
+        <path d="M0 16Q32 13 54 -3Q76 13 108 16V53Q108 97 54 122Q0 97 0 53Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="2"/>
+        <path d="M54 7Q75 20 99 23V52Q99 91 54 112Z" fill="#d2b4ff" opacity=".18"/>
+        <path d="M30 57l17 17 32-36" stroke="white" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>
+</div>

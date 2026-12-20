@@ -1,0 +1,147 @@
+body:has(.lab) {
+  background: radial-gradient(ellipse at 69% 16%, #30166085, transparent 42%),
+              radial-gradient(ellipse at 8% 32%, #38194d45, transparent 35%), #0e091a;
+}
+.lab {
+  --border: #d2b6ff26;
+  --quiet: #bdafcf;
+  max-width: 1184px;
+  padding: 0 36px 40px;
+  margin: auto;
+  color: #f7f4ff;
+}
+.lab [hidden] {display: none}
+.lab :is(button,summary) {cursor: pointer}
+.lab :focus-visible {outline: 2px solid #d6b6ff; outline-offset: 4px}
+.lab button:disabled {opacity:.55; cursor: not-allowed; transform:none}
+.lab button:not(.button) {
+  background:none; border:0; color:var(--quiet); font:inherit; font-weight:500;
+  transition:color .2s, background .2s;
+}
+.lab button:not(.button):hover {color:white}
+.lab .glyph {width:19px; height:19px; flex:none}
+.lab-hero {
+  position: relative; display:grid; align-items:center;
+  grid-template-columns: 1.05fr 1fr; padding: 42px 0;
+}
+.lab-hero .scan-art {margin: -18px -4% -18px -8%; position:relative}
+.lab-kicker {
+  display:flex; align-items:center; gap:10px; color:#ccaaff;
+  font:600 11px 'DM Sans',sans-serif; text-transform:uppercase; letter-spacing:.19em;
+}
+.lab-kicker i {width:7px; height:7px; border-radius:50%; background:#ba8bff; box-shadow:0 0 0 5px #ab69ff19,0 0 14px #ab69ff}
+.lab h1 {font-size:clamp(3.3rem,5.6vw,4.85rem); line-height:1.02; margin:20px 0; font-weight:600}
+.lab h1 em {font:italic 1.08em/.9 Georgia,serif; color:#c49aff; letter-spacing:-.06em}
+.pitch p {max-width:460px; color:var(--quiet); font-size:1.08rem; line-height:1.55; margin:0}
+.lab-actions, .lab-bottom, .panel-heading, .lab .upload-link, .lab .reset, .job-setting summary {
+  display:flex; align-items:center; gap:10px;
+}
+.lab-actions {gap:24px; margin-top:27px}
+.lab .button {
+  background:linear-gradient(110deg,#7941dd,#9b60ec);
+  box-shadow:inset 0 1px 0 #ffffff40,0 5px 25px #8037ec38;
+  border-color:#a879ff; padding:14px 22px; border-radius:10px;
+}
+.lab .button:hover {box-shadow:0 6px 28px #9958ff70}
+.lab .upload-link {padding:12px 0; color:#dfd2f0!important; font-size:.93rem!important}
+.lab-panel {
+  min-width:0; padding:26px 32px; margin:0; border-radius:22px;
+  background:linear-gradient(120deg,#261a3cde,#171126ef 72%); border:1px solid var(--border);
+  box-shadow: inset 0 1px #ffffff09, 0 20px 55px #05000d33;
+}
+.panel-heading,.lab-bottom {justify-content:space-between}
+.panel-heading {margin-bottom:22px}
+.source-options,.risk-options {display:flex; gap:4px; font-size:.9rem}
+.source-options {padding:4px; background:#100b1e; border-radius:11px; border:1px solid var(--border)}
+.lab :is(.source-options,.risk-options) button {padding:8px 17px; border-radius:8px; line-height:1.25}
+.lab button[aria-pressed=true] {background:#49306e; box-shadow:inset 0 0 0 1px #c59aff40; color:#fff}
+.lab .reset {font-size:.88rem!important; padding:9px 2px}
+.reset .glyph,.sample-row a .glyph {width:16px}
+.sample-set {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.sample-row {
+  display:flex; align-items:center; border:1px solid var(--border);
+  background:#100b1c55; border-radius:13px; transition:background .2s,border-color .2s;
+}
+.sample-row:has(:checked) {background:#8551dc12; border-color:#9b72d555}
+.sample-row:hover {background:#8658e422; border-color:#ac80f2ad}
+.sample-row label {display:flex; align-items:center; padding:16px 0 16px 18px; gap:16px; flex:1; cursor:pointer; font-weight:600}
+.sample-row input {width:17px; height:17px; accent-color:#a977ff; margin:0}
+.lab small {display:block; color:var(--quiet); font-size:.78rem; font-weight:400}
+.tile {display:grid; place-items:center; width:42px; height:46px; border-radius:10px; color:#cdaaff; background:#ae82ff20}
+.tile .glyph {width:23px; height:23px}
+.sample-row:nth-child(2) .tile {background:#ec96cc17; color:#fab2da}
+.sample-row:nth-child(3) .tile {background:#7a94fa22; color:#aebeff}
+.sample-row:nth-child(4) .tile {background:#60d2c817; color:#8adfcd}
+.sample-row a {padding:18px; display:flex; color:#ad9dc4}
+.sample-row a:hover {color:white}
+.lab summary {list-style:none}
+.lab summary::-webkit-details-marker {display:none}
+.lab summary::after {content:""; width:7px; height:7px; flex:none; border:solid #c3a9e2; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); transition:transform .2s}
+.lab details[open]>summary::after {transform:rotate(225deg)}
+.job-setting {margin:20px 0; border-block:1px solid var(--border); padding:16px 4px}
+.job-setting summary::after {margin-left:auto}
+.job-setting label {display:block; margin-top:15px; font-size:.9rem; color:var(--quiet)}
+.job-setting textarea {resize:vertical}
+.lab-bottom,.lab-note,.reports>p,.panel-heading>span {font-size:.86rem; color:var(--quiet)}
+.lab-note {text-align:center; margin:20px auto}
+.file-drop {border:1px dashed #9663cb; border-radius:12px; display:grid; justify-items:center; gap:6px; padding:36px 14px; position:relative; cursor:pointer; color:var(--quiet)}
+.file-drop strong {color:white; font-size:1.15rem}
+.file-drop input {opacity:0; position:absolute; inset:0; height:100%; cursor:pointer}
+.file-drop.over,.file-drop:focus-within {background:#8544e233; border-color:white}
+.chosen {overflow-wrap:anywhere}
+#lab-status:not(:empty) {padding:18px 0; color:#dcc2ff}
+#lab-status,#lab-results {outline:none; scroll-margin-top:24px}
+.scanning .laser {animation-duration:1.4s}
+.scanning .run .glyph {animation:twinkle .7s ease-in-out infinite alternate}
+.scanning #lab-status::before {content:"";display:inline-block;width:14px;height:14px;margin-right:12px;border-radius:50%;border:2px solid #64409d;border-top-color:#efdaff;animation:spin .85s linear infinite}
+.reports {margin-bottom:24px; overflow-wrap:anywhere}
+.reports h2 {margin:0; font-size:1.65rem}
+.totals,.versions {display:grid; gap:12px; grid-template-columns:repeat(4,minmax(0,1fr))}
+.totals div {background:#110b1d80; padding:16px; border-radius:12px; color:var(--quiet); font-size:.85rem}
+.totals dd {margin:0; font:600 2rem 'Space Grotesk',sans-serif; color:white}
+.totals div:nth-child(2) dd {color:#85e2c6}
+.totals div:nth-child(3) dd {color:#ffc98c}
+.totals div:nth-child(4) dd {color:#daaaff}
+.risk-options {flex-wrap:wrap; margin:20px 0}
+.review {border-top:1px solid var(--border)}
+.review>summary,.comparison summary {display:flex; align-items:center; gap:20px; padding:18px 4px; font-weight:600}
+.review>summary span:first-child {flex:1}
+.review-body {padding:10px 4px 24px; animation:intro-in .24s ease-out}
+.review-body article {padding:18px; margin-top:16px; background:#110b1d99; border-radius:12px}
+.review-body h3 {margin:12px 0 6px}
+.review-body .warning {color:#f0c28d}
+.review-body blockquote, .versions pre {margin:12px 0; padding:12px 16px; background:#9059e01a; border-inline-start:2px solid #bc8cff; white-space:pre-wrap; overflow-wrap:anywhere}
+.versions {grid-template-columns:repeat(2,minmax(0,1fr)); font-size:.86rem}
+.isolated {background:#f398b012; color:#ffc3d7; margin-bottom:12px; padding:12px; border-radius:8px}
+.versions pre {max-height:380px; overflow:auto; line-height:1.7}
+@media(max-width:950px) {
+  .lab {padding-inline:24px}
+  .lab h1 {font-size:5.7vw}
+  .lab-hero {grid-template-columns:1.22fr 1fr}
+  .lab-actions {gap:14px; flex-wrap:wrap}
+  .lab-panel {padding:20px}
+  .sample-row label {gap:10px; padding-left:12px}
+}
+@media(max-width:740px) {
+  .lab {padding-inline:16px}
+  .lab-hero {display:flex; flex-direction:column-reverse; text-align:center; padding:10px 0 28px}
+  .lab-hero .scan-art {width:min(80vw,320px); margin:0 auto 10px}
+  .lab h1 {font-size:clamp(2.6rem,10vw,3.6rem); margin:14px 0}
+  .lab-kicker,.lab-actions {justify-content:center}
+  .pitch p {font-size:.98rem}
+  .lab-actions {margin-top:20px}
+  .lab-panel {padding:14px; border-radius:16px}
+  .sample-set,.versions {grid-template-columns:1fr}
+  .panel-heading {margin-bottom:14px; flex-wrap:wrap}
+  .lab :is(.source-options,.risk-options) button {padding:8px 10px}
+  .sample-row label {padding-block:12px; font-size:.89rem}
+  .sample-row a {padding:13px}
+  .lab-bottom,.job-setting summary {font-size:.82rem; flex-wrap:wrap}
+  .totals {grid-template-columns:1fr 1fr}
+  .review>summary {gap:10px; font-size:.85rem}
+  .lab .button {padding:12px 14px}
+  .lab .upload-link {font-size:.85rem!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  .scanning .run .glyph,.scanning #lab-status::before,.review-body {animation:none}
+}

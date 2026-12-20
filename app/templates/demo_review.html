@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Demo results{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/demo.css">{% endblock %}
+{% block content %}
+<div class="lab">
+  <p><a href="/demo">← Start another demo</a></p>
+  {% include "demo_results.html" %}
+</div>
+{% endblock %}

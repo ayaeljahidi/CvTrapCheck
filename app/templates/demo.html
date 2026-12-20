@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Interactive demo{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/demo.css">
+<script defer src="/static/demo.js"></script>
+{% endblock %}
+{% macro icon(name) %}
+  <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="{{ {
+      'file':'M14 2H5v20h14V7l-5-5v5h5M9 12h6m-6 4h4',
+      'eye':'M3 3l18 18M9 5.6A10 10 0 0 1 12 5q6 0 10 7l-3 4M6 7q-2 1-4 5 4 7 10 7 2 0 4-1M9 10a3 3 0 0 0 5 4',
+      'language':'M2 5h12M8 2v3M5 8q2 5 6 7M12 5Q10 14 3 17M12 21l5-12 5 12m-8-4h6',
+      'upload':'M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5',
+      'reset':'M4 11a8 8 0 1 1 2 7M4 5v6h6',
+      'scan':'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M2 12h20',
+      'open':'M14 3h7v7M21 3 10 14M10 5H4v15h15v-6',
+      'briefcase':'M3 7h18v13H3zM9 7V4h6v3M3 12q9 4 18 0M12 13v3'
+    }[name] }}"/>
+  </svg>
+{% endmacro %}
+{% block content %}
+<form id="lab" class="lab" action="/demo" method="post" enctype="multipart/form-data" data-limit="{{ max_files }}">
+  <input type="hidden" name="token" value="{{ csrf }}">
+  <section class="lab-hero">
+    <div class="pitch">
+      <div class="lab-kicker"><i></i> Interactive demo</div>
+      <h1>See what’s <em>hidden</em><br>inside a CV.</h1>
+      <p>Scan fictional résumés for invisible text and instructions that could influence an AI reviewer.</p>
+      <div class="lab-actions">
+        <button class="button run" type="submit">{{ icon('scan') }}<span>Run demo scan</span></button>
+        <button type="button" class="upload-link">{{ icon('upload') }} Upload your own</button>
+      </div>
+    </div>
+    {% include "scan_art.html" %}
+  </section>
+  <div id="lab-status" role="status" aria-live="polite" tabindex="-1"></div>
+  <div id="lab-results" tabindex="-1"></div>
+  <fieldset class="lab-panel" id="selection">
+    <div class="panel-heading">
+      <div class="source-options">
+        <button type="button" data-source="sample" aria-pressed="true">Sample CVs</button>
+        <button type="button" data-source="custom" aria-pressed="false">My PDFs</button>
+      </div>
+      <button type="reset" class="reset">{{ icon('reset') }} Reset</button>
+    </div>
+    <div id="samples">
+      <div class="sample-set">
+        {% for name, (title, language, glyph) in samples.items() %}
+        <div class="sample-row">
+          <label>
+            <input type="checkbox" name="samples" value="{{ name }}" {{ 'checked' if loop.index <= max_files }}>
+            <span class="tile">{{ icon(glyph) }}</span>
+            <span>{{ title }}<small>{{ language }} · PDF</small></span>
+          </label>
+          <a href="/demo/{{ name }}" target="_blank" rel="noopener" aria-label="Open {{ title }} PDF in a new tab" title="Open PDF">{{ icon('open') }}</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div id="custom" hidden>
+      <label class="file-drop">{{ icon('upload') }} <strong>Drop PDFs here or browse</strong>
+        Up to {{ max_files }} documents · 4 MB each
+        <input type="file" name="files" accept="application/pdf,.pdf" multiple disabled>
+      </label>
+      <ul class="chosen"></ul>
+    </div>
+    <details class="job-setting">
+      <summary>{{ icon('briefcase') }} Job description <small>Optional scoring</small></summary>
+      <label for="demo-job">Compare the original and cleaned CVs against a job description. Clear this field for security checks only.</label>
+      <textarea id="demo-job" name="job" rows="3" maxlength="30000">Seeking a software engineer with Python, APIs, cloud deployment, security awareness, teamwork and 3+ years of experience.</textarea>
+    </details>
+    <div class="lab-bottom"><span id="selected-count"></span><button class="button run" type="submit">{{ icon('scan') }}<span>Run demo scan</span></button></div>
+  </fieldset>
+  <p class="lab-note">Demo scans aren’t saved to your history. {% if ai_enabled %}Gemini receives extracted text for analysis. Only upload CVs you’re authorized to share.{% else %}Rule-based analysis is active. Job scores reflect keyword matches, not AI judgments.{% endif %}</p>
+  <noscript>Enable JavaScript to switch to your own PDFs and filter results.</noscript>
+</form>
+{% endblock %}

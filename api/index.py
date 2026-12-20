@@ -30,7 +30,7 @@ async def analyze(files: List[UploadFile] = File(...), job: str = Form("")):
         analyzer = None
     results, errors, seen = [], [], set()
     for index, upload in enumerate(files, start=1):
-        data = await upload.read()
+        data = await upload.read(4 * 1024 * 1024 + 1)
         check = validate_pdf(upload.filename or "resume.pdf", data, max_file_mb=4, max_pages=settings.max_pages, seen_hashes=seen)
         if not check.ok:
             errors.append({"filename": upload.filename, "error": check.error})
