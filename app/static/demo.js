@@ -7,6 +7,7 @@
   const picker = lab.querySelector('[name=files]');
   const drop = lab.querySelector('.file-drop');
   const limit = Number(lab.dataset.limit);
+  const batchMB = Number(lab.dataset.batchMb);
   const job = lab.querySelector('textarea');
   const descriptions = {sample: job.defaultValue, custom: ''};
   let source = 'sample';
@@ -15,8 +16,10 @@
   function sync() {
     const count = source === 'sample' ? choices.filter(c => c.checked).length : picker.files.length;
     const oversized = source === 'custom' && [...picker.files].some(f => f.size > 4 * 1024 * 1024);
+    const overBatch = source === 'custom' && batchMB && [...picker.files].reduce((n, f) => n + f.size, 0) > batchMB * 1024 * 1024;
     const invalid = source === 'custom' && [...picker.files].some(f => !/\.pdf$/i.test(f.name));
     const error = oversized ? 'Each PDF must be 4 MB or less.' : invalid ? 'Choose PDF files only.' :
+      overBatch ? 'Select no more than ' + batchMB + ' MB in total.' :
       count > limit ? 'Select up to ' + limit + ' documents.' : '';
     lab.querySelector('#selected-count').textContent = error || count + ' CV' + (count === 1 ? '' : 's') + ' selected';
     lab.querySelectorAll('.run').forEach(btn => {

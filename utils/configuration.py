@@ -33,7 +33,8 @@ def load_settings(secrets: Mapping | None = None) -> Settings:
     def get(name):
         value = secrets.get(name) or os.getenv(name)
         return str(value).strip() if value else None
-    engine = (get('OCR_ENGINE') or 'tesseract').lower()
+    vercel = os.getenv('VERCEL') == '1'
+    engine = (get('OCR_ENGINE') or ('off' if vercel else 'tesseract')).lower()
     scope = (get('OCR_SCOPE') or 'images').lower()
     return Settings(
         gemini_api_key=get('GEMINI_API_KEY') or '', model=get('GEMINI_MODEL') or DEFAULT_MODEL,
@@ -42,6 +43,7 @@ def load_settings(secrets: Mapping | None = None) -> Settings:
         ocr_languages=get('OCR_LANGUAGES') or 'eng+fra+ara',
         ocr_dpi=_int(get('OCR_DPI'),200,100,400), ocr_timeout_seconds=_int(get('OCR_TIMEOUT_SECONDS'),60,10,300),
         repetitions=_int(get('EVALUATION_REPETITIONS'),3,1,7), timeout_seconds=_int(get('GEMINI_TIMEOUT_SECONDS'),45,10,180),
-        max_retries=_int(get('GEMINI_MAX_RETRIES'),2,0,5), max_file_mb=_int(get('MAX_FILE_MB'),5,1,20),
+        max_retries=_int(get('GEMINI_MAX_RETRIES'),2,0,5),
+        max_file_mb=_int(get('MAX_FILE_MB'),4 if vercel else 5,1,4 if vercel else 20),
         max_pages=_int(get('MAX_PAGES'),10,1,50), max_files=_int(get('MAX_FILES'),10,1,30),
     )

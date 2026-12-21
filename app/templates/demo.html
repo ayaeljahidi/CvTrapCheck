@@ -19,7 +19,7 @@
   </svg>
 {% endmacro %}
 {% block content %}
-<form id="lab" class="lab" action="/demo" method="post" enctype="multipart/form-data" data-limit="{{ max_files }}">
+<form id="lab" class="lab" action="/demo" method="post" enctype="multipart/form-data" data-limit="{{ max_files }}" {% if vercel %}data-batch-mb="4"{% endif %}>
   <input type="hidden" name="token" value="{{ csrf }}">
   <section class="lab-hero">
     <div class="pitch">
@@ -59,7 +59,7 @@
     </div>
     <div id="custom" hidden>
       <label class="file-drop">{{ icon('upload') }} <strong>Drop PDFs here or browse</strong>
-        Up to {{ max_files }} documents · 4 MB each
+        Up to {{ max_files }} documents · 4 MB {{ 'total' if vercel else 'each' }}
         <input type="file" name="files" accept="application/pdf,.pdf" multiple disabled>
       </label>
       <ul class="chosen"></ul>

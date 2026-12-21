@@ -6,7 +6,12 @@ from sqlalchemy import create_engine, String, Text, DateTime, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 load_dotenv()
-DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///./cvtrapcheck.db')
+DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///./cvtrapcheck.db').strip()
+# Accept the connection string copied directly from the Neon dashboard.
+if DATABASE_URL.startswith(('postgres://', 'postgresql://')):
+    DATABASE_URL = 'postgresql+psycopg://' + DATABASE_URL.split('://', 1)[1]
+if os.getenv('VERCEL') == '1' and not DATABASE_URL.startswith('postgresql+psycopg://'):
+    raise RuntimeError('Set DATABASE_URL to your Neon PostgreSQL connection string in Vercel.')
 engine = create_engine(DATABASE_URL, connect_args={'check_same_thread': False} if DATABASE_URL.startswith('sqlite') else {}, pool_pre_ping=True)
 Session = sessionmaker(bind=engine, expire_on_commit=False)
 

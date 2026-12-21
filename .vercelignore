@@ -3,3 +3,13 @@
 __pycache__
 .pytest_cache
 *.pyc
+
+venv/
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite*
+pictures/
+tests/
+/index.html

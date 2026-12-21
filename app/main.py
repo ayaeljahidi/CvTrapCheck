@@ -26,23 +26,26 @@ from modules.pipeline import analyze_document
 from modules.pdf_validator import validate_pdf
 from modules.ai_analyzer import GeminiAnalyzer, AIError
 from utils.configuration import load_settings
-from api.index import analyze, app as legacy_app
+from app.legacy import analyze, app as legacy_app, health
 
 load_dotenv()
 log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent
+ON_VERCEL = os.getenv('VERCEL') == '1'
+PRODUCTION = ON_VERCEL or os.getenv('APP_ENV') == 'production'
+SECURE_COOKIES = ON_VERCEL or os.getenv('COOKIE_SECURE', '').lower() == 'true'
 secret = os.getenv('SESSION_SECRET')
 if not secret:
-    if os.getenv('APP_ENV') == 'production':
+    if PRODUCTION:
         raise RuntimeError('SESSION_SECRET is required in production')
     secret = secrets.token_urlsafe(48)
     log.warning('Temporary session secret in use; sessions will not survive restart.')
-if os.getenv('APP_ENV') == 'production' and len(secret) < 32:
+if PRODUCTION and len(secret) < 32:
     raise RuntimeError('SESSION_SECRET must contain at least 32 characters')
-if os.getenv('APP_ENV') == 'production' and os.getenv('COOKIE_SECURE', '').lower() != 'true':
+if PRODUCTION and not SECURE_COOKIES:
     raise RuntimeError('COOKIE_SECURE=true is required in production')
 app = FastAPI(title='CV TrapCheck')
-app.add_middleware(SessionMiddleware, secret_key=secret, session_cookie='cvtrap_session', max_age=60*60*8, same_site='lax', https_only=os.getenv('COOKIE_SECURE', 'false').lower() == 'true')
+app.add_middleware(SessionMiddleware, secret_key=secret, session_cookie='cvtrap_session', max_age=60*60*8, same_site='lax', https_only=SECURE_COOKIES)
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
 templates = Jinja2Templates(directory=str(ROOT / 'templates'))
 ph = PasswordHasher()
@@ -111,7 +114,7 @@ def demo(request: Request):
     with Session() as db:
         return page(request, 'demo.html', user=current(request, db),
                     samples=DEMO_SAMPLES, max_files=min(settings.max_files, 5),
-                    ai_enabled=settings.ai_enabled)
+                    ai_enabled=settings.ai_enabled, vercel=ON_VERCEL)
 
 
 @app.post('/demo')
@@ -127,7 +130,7 @@ async def demo_results(request: Request, token: str = Form(''), job: str = Form(
         raise HTTPException(400, 'Too many documents selected.')
     with ExitStack() as stack:
         if samples:
-            folder = ROOT.parent / 'public' / 'demo'
+            folder = ROOT.parent / 'data' / 'sample_cvs'
             files = [UploadFile(stack.enter_context((folder / name).open('rb')), filename=name)
                      for name in samples]
         batch = await analyze(files, job)
@@ -304,7 +307,10 @@ def update_profile(request: Request, name: str = Form(''), old_password: str = F
             db.commit()
         return page(request, 'profile.html', user=user, message=message)
 
-# Keep existing API and its local demo routes available.
-app.mount('/', legacy_app)
+# On Vercel, public/demo is served by the CDN. Keep legacy uploads local.
+if ON_VERCEL:
+    app.add_api_route('/api/health', health, methods=['GET'])
+else:
+    app.mount('/', legacy_app)
 
 
