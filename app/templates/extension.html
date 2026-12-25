@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Browser extension{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/connect.css">{% endblock %}
+{% block content %}
+<section class="connect wrap">
+  <div class="copy">
+    <div class="eyebrow"><span class="dot"></span> CV TRAPCHECK / BROWSER EXTENSION</div>
+    <h1>Review a CV<br><span>right where<br>you find it.</span></h1>
+    <p class="lead">Check a PDF for hidden instructions without switching tabs. Open the side panel from a PDF link, or add scan buttons to sites you choose.</p>
+    <div class="intro-links">
+      <a class="button" href="/extension/download" download>Download extension ↓</a>
+      <a class="button secondary" href="/companion/" target="_blank" rel="noopener">Open companion ↗</a>
+    </div>
+    <p class="micro">CHROME 116+ &nbsp; / &nbsp; MANUAL INSTALL &nbsp; / &nbsp; PDF TEXT ONLY</p>
+    <div class="setup">
+      <h2>Get started</h2>
+      <ol>
+        <li><b>Extract the ZIP.</b> Keep the folder on this device.</li>
+        <li><b>Open <code>chrome://extensions</code>.</b> Enable Developer mode, choose Load unpacked and select the extracted folder.</li>
+        <li><b>Pin CV TrapCheck.</b> {% if not user %}<a href="/login" target="_blank" rel="noopener">Sign in</a> in this browser. {% endif %}Open a <a href="/demo/02_white_text_attack.pdf" target="_blank" rel="noopener">sample PDF</a>, click the extension, then Scan document.</li>
+      </ol>
+    </div>
+  </div>
+  <aside>
+    <div class="mini-window"><i></i><i></i><i></i><span>LIVE COMPANION</span></div>
+    <iframe src="/companion/" title="Try the CV TrapCheck companion"></iframe>
+  </aside>
+</section>
+<section class="wrap routes">
+  <div class="eyebrow">CHOOSE YOUR WORKFLOW</div>
+  <h2>One review, different ways in.</h2>
+  <div class="grid three">
+    <article class="card"><b>01 &nbsp; / &nbsp; WEB</b><h3>Inbox & chat</h3><p>Click TrapCheck on Gmail, Slack, WhatsApp Web or another site. Enable buttons for future visits. For protected files, download normally, then choose Latest PDF download or drag the PDF into the panel.</p></article>
+    <article class="card"><b>02 &nbsp; / &nbsp; DESKTOP</b><h3>Open with</h3><p>Open the companion in its own tab and install it from the browser menu. On supported desktops, choose CV TrapCheck under Open with for a local PDF.</p></article>
+    <article class="card"><b>03 &nbsp; / &nbsp; MOBILE</b><h3>Share a PDF</h3><p>Install the companion on a supported Android browser. Share a PDF from your messaging or email app to TrapCheck, then confirm the review.</p></article>
+  </div>
+  <p class="muted">Only scan files you’re authorized to process. The extension sends the selected PDF to this server when you confirm a scan. Saving to history and sending text to Gemini are separate, optional choices. Images are not inspected.</p>
+</section>
+{% endblock %}

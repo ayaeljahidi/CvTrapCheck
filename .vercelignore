@@ -13,3 +13,4 @@ venv/
 pictures/
 tests/
 /index.html
+/dist/

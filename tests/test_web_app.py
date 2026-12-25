@@ -1,6 +1,9 @@
 ﻿"""Authentication, CSRF, ownership, and real PDF scanning integration tests."""
 import os
+import io
+import json
 import re
+import zipfile
 import tempfile
 from pathlib import Path
 
@@ -105,4 +108,68 @@ def test_demo_restricts_samples_and_handles_partial_uploads(monkeypatch):
     assert response.status_code == 200
     assert 'cv.pdf' in response.text and 'Missing PDF signature' in response.text
     assert '&lt;bad&gt;.pdf' in response.text and '<bad>' not in response.text
+
+
+def test_companion_installation_and_download():
+    client = TestClient(app, base_url='https://review.example.org')
+    assert client.get('/extension').status_code == 200
+    assert client.get('/companion/').status_code == 200
+    assert client.get('/companion/sw.js').status_code == 200
+    manifest = client.get('/companion/manifest.webmanifest').json()
+    assert manifest['share_target']['method'] == 'POST'
+    response = client.get('/extension/download')
+    with zipfile.ZipFile(io.BytesIO(response.content)) as bundle:
+        config = json.loads(bundle.read('manifest.json'))
+        assert config['host_permissions'] == ['https://review.example.org/*']
+        assert 'downloads' not in config['permissions']
+        assert b'https://review.example.org' in bundle.read('server.js')
+        assert config['side_panel']['default_path'] in bundle.namelist()
+        assert all(n.endswith(('.js', '.json', '.html', '.css', '.png')) for n in bundle.namelist())
+    assert TestClient(app, base_url='http://insecure.example').get('/extension/download').status_code == 400
+
+
+def test_extension_private_scan_save_and_ownership(monkeypatch):
+    monkeypatch.setenv('GEMINI_API_KEY', '')
+    client = TestClient(app)
+    endpoint = '/api/extension/scan'
+    assert client.get('/api/extension/session').status_code == 401
+    assert signup(client, 'panel@example.com').status_code == 303
+    info = client.get('/api/extension/session')
+    assert info.headers['cache-control'] == 'no-store'
+    assert not info.json()['ai']
+    sample = Path('data/sample_cvs/02_white_text_attack.pdf').read_bytes()
+    files = {'file': ('evidence.pdf', sample, 'application/pdf')}
+    form = {'token':info.json()['csrf'], 'job':'Python'}
+    assert client.post(endpoint, files=files).status_code == 403
+    assert client.post(endpoint, data={**form,'ai':True}, files=files).status_code == 400
+    assert client.post(endpoint, data=form, files={'file':('x.pdf', b'not PDF')}).status_code == 422
+    review = client.post(endpoint, data=form, files=files).json()
+    assert review['risk']['level'] == 'HIGH' and review['scoring']['engine'] == 'rule-based'
+    assert review['sanitization']['removed'] and not review['report'] and not review['previous']
+    assert 'evidence.pdf' not in client.get('/history').text
+    saved = client.post(endpoint, data={**form,'save':True}, files=files).json()
+    assert 'evidence.pdf' in client.get('/history').text
+    assert client.post(endpoint, data=form, files=files).json()['previous'] == saved['report']
+    other = TestClient(app)
+    assert signup(other, 'otherpanel@example.com').status_code == 303
+    form['token'] = other.get('/api/extension/session').json()['csrf']
+    assert not other.post(endpoint, data=form, files=files).json()['previous']
+    assert other.get('/reports/' + str(saved['report'])).status_code == 404
+
+
+def test_extension_does_not_treat_scans_as_safe(monkeypatch):
+    client = TestClient(app)
+    assert signup(client, 'scanned@example.com').status_code == 303
+    monkeypatch.setenv('OCR_ENGINE', 'tesseract')
+    form = {'token':client.get('/api/extension/session').json()['csrf'], 'save':True}
+    data = Path('data/sample_cvs/08_scanned_injection.pdf').read_bytes()
+    endpoint = '/api/extension/scan'
+    rejected = client.post(endpoint, data=form, files={'file':('scan.pdf', data)})
+    assert rejected.status_code == 422 and 'incomplete' in rejected.json()['detail']
+    with pymupdf.open(stream=data, filetype='pdf') as doc:
+        doc.new_page().insert_text((40,40), 'Ordinary text with Python skills')
+        partial = client.post(endpoint, data=form, files={'file':('partial.pdf', doc.tobytes())}).json()
+    assert partial['incomplete']
+    assert 'INCOMPLETE' in client.get('/reports/' + str(partial['report'])).text
+    assert 'partial.pdf' in client.get('/history?risk=INCOMPLETE').text
 

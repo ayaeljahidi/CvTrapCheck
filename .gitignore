@@ -7,6 +7,8 @@ __pycache__/
 *.log
 .DS_Store
 benchmark_results.json
+/dist/CV-TrapCheck/
+/dist/CV-TrapCheck.zip
 
 # Local application data
 *.db

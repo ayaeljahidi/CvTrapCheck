@@ -1,0 +1,1 @@
+globalThis.trapServer = location.origin;

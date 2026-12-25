@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "CV TrapCheck",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "description": "Inspect a selected PDF for hidden text and AI instructions without leaving your tab.",
+  "icons": {"128": "mark.png"},
+  "action": {"default_title": "Open CV TrapCheck", "default_icon": "mark.png"},
+  "side_panel": {"default_path": "index.html"},
+  "background": {"service_worker": "worker.js"},
+  "permissions": ["activeTab", "contextMenus", "sidePanel", "scripting", "storage"],
+  "optional_permissions": ["downloads"],
+  "optional_host_permissions": ["https://*/*", "http://*/*", "file:///*"]
+}

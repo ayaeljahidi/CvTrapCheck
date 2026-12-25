@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130c21">
+  <title>CV TrapCheck · Document review</title>
+  <link rel="icon" href="mark.png">
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="server.js"></script>
+  <script defer src="source.js"></script>
+  <script defer src="panel.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <img src="mark.png" width="34" height="34" alt="">
+    <strong>CV<span>TrapCheck</span></strong>
+    <a id="history" target="_blank" rel="noopener" title="Scan history" aria-label="Open scan history">
+      <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>
+    </a>
+    <a id="home" target="_blank" rel="noopener" title="Dashboard" aria-label="Open dashboard">
+      <svg viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 9 15m0-10H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <div class="row eyebrow"><span>Document review</span><span id="status" role="status">Connecting</span></div>
+    <div id="notice" role="alert" hidden></div>
+    <section id="login" hidden><a id="signIn" class="primary" target="_blank" rel="noopener">Sign in ↗</a><button class="text" id="refresh">Check connection</button></section>
+    <section id="entry">
+      <div id="empty">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 220 136">
+            <path class="paper back" d="M70 16h76v100H70z" transform="rotate(-13 108 66)"/>
+            <path class="paper" d="M78 13h56l16 16v90H78z"/>
+            <path d="M134 13v17h16M91 69h46M91 80h37M91 91h29M91 102h32"/>
+            <circle cx="99" cy="40" r="6"/><path d="M89 57q1-10 10-10t10 10zm28-17h19m-19 10h13"/>
+            <path class="focus" d="M52 42V22h19m84 0h18v20M52 93v19h19m84 0h18V93"/>
+            <path class="beam" d="M35 64h154"/>
+            <path class="seal" d="M153 75l22 8v16q0 15-22 25-22-10-22-25V83z"/>
+            <path class="tick" d="m143 98 7 7 13-15"/>
+          </svg>
+        </div>
+        <h1>Inspect a CV</h1>
+        <p id="guide">Choose a PDF to check for hidden text and instructions aimed at AI reviewers.</p>
+      </div>
+      <div class="document" id="selected" hidden>
+        <b>PDF</b><div><strong id="filename" dir="auto"></strong><small id="origin"></small></div>
+        <button id="clear" aria-label="Remove document" class="icon">×</button>
+      </div>
+      <label id="drop" for="file">
+        <svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+        <span>Drop PDF or <u>browse</u></span><small id="limit"></small>
+        <input id="file" type="file" accept=".pdf,application/pdf">
+      </label>
+      <div class="shortcuts"><button id="sample" class="text">Try a sample CV ↗</button>
+        <button id="recent" class="text" hidden>Latest PDF download ↓</button></div>
+      <div id="site" hidden><label class="option"><div>Show scan buttons here<small id="siteName"></small></div><input type="checkbox" id="remember"></label></div>
+      <details id="jobBox"><summary>Compare against a job <small>Optional</small></summary>
+        <textarea id="job" rows="4" aria-label="Job description" maxlength="30000" placeholder="Paste the job description…"></textarea>
+      </details>
+      <label class="option"><div>Gemini second opinion<small id="aiHint">Python rules always run</small></div><input type="checkbox" id="ai"></label>
+      <label class="option"><div>Save to my dashboard<small id="saveHint">Off for a temporary review</small></div><input type="checkbox" id="save"></label>
+      <button class="primary" id="scan" disabled>Scan document →</button>
+      <p id="privacy"></p>
+    </section>
+    <section id="busy" hidden><div class="loader"></div><h2>Inspecting document</h2><p id="progress"></p><button id="cancel" class="text">Stop waiting</button></section>
+    <section id="result" hidden aria-live="polite">
+      <div class="risk" id="riskBox"><div class="eyebrow" id="resultName"></div><h1 id="level"></h1><p id="reason"></p></div>
+      <div id="notes"></div>
+      <a id="previous" target="_blank" rel="noopener" hidden>Previously scanned · View earlier report ↗</a>
+      <div id="scores" hidden><h3>Job match <small id="engine"></small></h3><div id="bars"></div><p id="delta"></p></div>
+      <h3 class="row">Evidence <small id="count"></small></h3>
+      <div id="findings"></div>
+      <details><summary>Compare extracted text</summary>
+        <div class="tabs"><button id="original">Original</button><button id="cleaned">Cleaned</button></div>
+        <pre dir="auto" id="transcript"></pre>
+        <div class="shortcuts">
+          <button class="text" id="download">Cleaned text ↓</button>
+          <button class="text" id="print">Print / save cleaned PDF</button>
+        </div>
+        <small>Text only. Verify the cleaned version before sharing it.</small>
+      </details>
+      <a class="primary" id="report" target="_blank" rel="noopener">Open saved report ↗</a>
+      <button id="again" class="secondary">Review another PDF</button>
+      <p>Review the evidence before making a decision. A risk label is not proof of intent.</p>
+    </section>
+
+  </main>
+  <footer><span id="account"></span><a id="help" target="_blank" rel="noopener">Setup & help ↗</a></footer>
+</div>
+<div id="printCopy" dir="auto"></div>
+</body>
+</html>

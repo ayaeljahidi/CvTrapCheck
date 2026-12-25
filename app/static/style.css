@@ -25,3 +25,5 @@ nav [aria-current=page] {color:#efdfff; text-decoration:underline; text-decorati
 @media(prefers-reduced-motion:reduce) {
   .intro-glow,.intro-content,.scan-art,.floating-cv,.stars,.laser {animation:none}
 }
+
+.badge.incomplete{color:#ffce89;background:#392c22}.track i.incomplete{background:#ffce89}

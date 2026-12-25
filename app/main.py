@@ -21,6 +21,8 @@ from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from starlette.middleware.sessions import SessionMiddleware
 
+from app.companion import PANEL, router as companion_router
+from app.session import check_csrf, csrf, current
 from app.database import Base, engine, Session, User, Scan
 from modules.pipeline import analyze_document
 from modules.pdf_validator import validate_pdf
@@ -46,6 +48,8 @@ if PRODUCTION and not SECURE_COOKIES:
     raise RuntimeError('COOKIE_SECURE=true is required in production')
 app = FastAPI(title='CV TrapCheck')
 app.add_middleware(SessionMiddleware, secret_key=secret, session_cookie='cvtrap_session', max_age=60*60*8, same_site='lax', https_only=SECURE_COOKIES)
+app.include_router(companion_router)
+app.mount('/companion', StaticFiles(directory=PANEL, html=True), name='companion')
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
 templates = Jinja2Templates(directory=str(ROOT / 'templates'))
 ph = PasswordHasher()
@@ -62,22 +66,6 @@ def limit(request, action):
     if len(q) >= 10:
         raise HTTPException(429, 'Too many attempts. Please try again later.')
     q.append(now)
-
-def csrf(request):
-    if 'csrf' not in request.session:
-        request.session['csrf'] = secrets.token_urlsafe(32)
-    return request.session['csrf']
-
-def check_csrf(request, token):
-    if not token or not secrets.compare_digest(request.session.get('csrf', ''), token):
-        raise HTTPException(403, 'Invalid form token. Reload the page and try again.')
-
-def current(request, db):
-    uid = request.session.get('uid')
-    user = db.get(User, uid) if isinstance(uid, int) else None
-    if user and user.session_version == request.session.get('version'):
-        return user
-    return None
 
 def page(request, name, **kwargs):
     return templates.TemplateResponse(request=request, name=name, context={'csrf': csrf(request), **kwargs})
@@ -107,6 +95,12 @@ DEMO_SAMPLES = {
     '04_french_injection.pdf': ('French instruction', 'French', 'language'),
     '05_arabic_injection.pdf': ('Arabic instruction', 'Arabic', 'language'),
 }
+
+@app.get('/extension')
+def extension(request: Request):
+    with Session() as db:
+        return page(request, 'extension.html', user=current(request, db))
+
 
 @app.get('/demo')
 def demo(request: Request):
@@ -262,7 +256,7 @@ def history(request: Request, q: str = '', risk: str = '', order: str = 'newest'
         if not user: return redirect('/login')
         query = select(Scan).where(Scan.user_id == user.id)
         if q: query = query.where(Scan.filename.icontains(q[:100], autoescape=True))
-        if risk in ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL'): query = query.where(Scan.risk == risk)
+        if risk in ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'INCOMPLETE'): query = query.where(Scan.risk == risk)
         p = max(1, min(p, 100000))
         query = query.order_by(Scan.created_at.asc() if order == 'oldest' else Scan.created_at.desc())
         scans = db.scalars(query.offset((p-1)*20).limit(21)).all()

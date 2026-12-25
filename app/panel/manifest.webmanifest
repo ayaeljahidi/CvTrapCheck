@@ -1,0 +1,19 @@
+{
+ "id": "/companion/",
+ "name": "CV TrapCheck",
+ "short_name": "TrapCheck",
+ "start_url": "/companion/",
+ "scope": "/companion/",
+ "display": "standalone",
+ "theme_color": "#130c21",
+ "background_color": "#130c21",
+ "icons": [
+   {"src":"icon.png","type":"image/png","sizes":"512x512"},
+   {"src":"small.png","type":"image/png","sizes":"192x192"}
+ ],
+ "file_handlers": [{"action":"/companion/", "accept":{"application/pdf":[".pdf"]}, "launch_type":"multiple-clients"}],
+ "share_target": {
+   "action": "/companion/share", "method": "POST", "enctype": "multipart/form-data",
+   "params": {"files":[{"name":"file","accept":["application/pdf",".pdf"]}]}
+ }
+}
